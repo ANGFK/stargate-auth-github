@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>登录验证 · 星鉴网关</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <span class="brand">
+    <span class="brand-logo">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+    </span>
+    <span>
+      <span class="brand-name">星鉴网关</span><br />
+      <span class="brand-sub">StarGate Auth · SGAP-1</span>
+    </span>
+  </span>
+  <span class="spacer"></span>
+  <span class="tag cyan">三因子验证 · AAL 3</span>
+</header>
+
+<main class="verify-wrap">
+  <div class="card verify-card">
+    <div id="stateLoading" class="empty">正在读取验证请求…</div>
+
+    <div id="stateBody" class="hidden">
+      <div class="req-head">
+        <div class="req-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M12 9v4"/><path d="M12 16h.01"/></svg>
+        </div>
+        <div>
+          <div class="req-kicker"><b id="gwName">星糖网关</b> 请求验证一次登录</div>
+          <h1 class="req-title">确认是你本人：<span class="mono" id="reqUser">—</span></h1>
+          <div class="req-meta">
+            <span>请求 <span class="mono" id="reqRid">—</span></span>
+            <span class="dot">·</span>
+            <span id="reqCountdown">剩余 —</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="steps">
+        <!-- ① 密码因子 -->
+        <section class="step" id="stepPwd">
+          <div class="step-rail"><div class="step-dot">1</div></div>
+          <div class="step-body">
+            <div class="step-head">
+              <h3>验证密码 <span class="factor-tag">所知因子</span></h3>
+              <span class="step-state" id="pwdState">已完成</span>
+            </div>
+            <p class="step-desc">密码已由网关用 SGAP-1 信封加密并签名转交，星鉴已用 scrypt 哈希比对通过。</p>
+          </div>
+        </section>
+
+        <!-- ② 动态口令 -->
+        <section class="step" id="stepTotp">
+          <div class="step-rail"><div class="step-dot">2</div></div>
+          <div class="step-body">
+            <div class="step-head">
+              <h3>动态口令 <span class="factor-tag">持有因子</span></h3>
+              <span class="step-state" id="totpState">待验证</span>
+            </div>
+            <p class="step-desc">打开手机验证器或本站「软件令牌」，输入当前 6 位数字。口令每 30 秒更新，且只能用一次。</p>
+            <form id="totpForm" class="inline-form" autocomplete="off">
+              <input id="totpCode" class="otp-input" type="text" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code" aria-label="6 位动态口令" />
+              <button class="btn primary" id="totpBtn" type="submit">验证口令</button>
+            </form>
+            <div class="step-hint" id="totpHint">没有验证器？<a href="token" target="_blank" rel="noopener">打开软件令牌 ↗</a>（把验证账号的动态口令密钥粘进去即可）</div>
+          </div>
+        </section>
+
+        <!-- ③ 本机通行证 -->
+        <section class="step" id="stepDevice">
+          <div class="step-rail"><div class="step-dot">3</div></div>
+          <div class="step-body">
+            <div class="step-head">
+              <h3>本机通行证 <span class="factor-tag">本机因子</span></h3>
+              <span class="step-state" id="deviceState">等待上一步</span>
+            </div>
+            <p class="step-desc" id="deviceDesc">在这台电脑上绑定一把专属通行证：密钥对在你的浏览器里生成，私钥只留在这台电脑，不会上传。</p>
+            <div class="inline-form">
+              <button class="btn primary" id="deviceBtn" type="button" disabled>先完成动态口令</button>
+            </div>
+            <div class="step-hint" id="deviceHint"></div>
+          </div>
+        </section>
+      </div>
+
+      <div class="verify-error" id="verifyError"></div>
+      <div class="verify-actions">
+        <span class="muted small">三因子全部通过后，验证结果会签名成断言返回网关。</span>
+        <button type="button" class="link-btn" id="denyBtn">不是我，拒绝这次验证</button>
+      </div>
+    </div>
+
+    <div id="stateApproved" class="hidden">
+      <div class="approved-box">
+        <div class="approved-icon">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+        </div>
+        <h2>三因子验证通过</h2>
+        <p>验证结果已签名为断言并交付 <b id="approvedGw">网关</b> 验签，网关确认后就会为 <span class="mono" id="approvedUser">—</span> 建立登录会话。</p>
+        <div class="approved-chips">
+          <span class="tag green">① 密码 ✓</span>
+          <span class="tag green">② 动态口令 ✓</span>
+          <span class="tag green">③ 本机通行证 ✓</span>
+        </div>
+        <a class="btn primary block" id="backBtn" href="#">返回网关继续</a>
+        <div class="approved-note" id="approvedNote">返回网关页面后会自动进入控制台；如果是弹窗打开的，这个窗口可以直接关闭。</div>
+      </div>
+    </div>
+
+    <div id="stateDead" class="hidden">
+      <div class="dead-box">
+        <div class="dead-icon">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6"/><path d="M12 16.5h.01"/></svg>
+        </div>
+        <h2 id="deadTitle">验证请求不可用</h2>
+        <p id="deadDesc">请回到网关重新发起登录。</p>
+        <a class="btn" id="deadBack" href="/">回到星鉴首页</a>
+      </div>
+    </div>
+  </div>
+
+  <p class="verify-foot">星鉴网关 · SGAP-1 三因子验证 · 本页地址只对本次请求有效，请勿转发</p>
+</main>
+
+<script src="verify.js"></script>
+</body>
+</html>

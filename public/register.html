@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>注册账号 · 星鉴网关</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <span class="brand">
+    <span class="brand-logo">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+    </span>
+    <span>
+      <span class="brand-name">星鉴网关</span><br />
+      <span class="brand-sub">StarGate Auth · Register</span>
+    </span>
+  </span>
+  <span class="spacer"></span>
+  <span class="tag cyan">注册账号 · 三因子登录</span>
+</header>
+
+<main class="verify-wrap">
+  <div class="card verify-card">
+    <div id="stateLoading" class="empty">正在读取注册信息…</div>
+
+    <!-- 注册表单 -->
+    <div id="stateBody" class="hidden">
+      <div class="reg-head">
+        <div class="reg-icon" id="regIcon">🌟</div>
+        <div>
+          <div class="req-kicker">创建账号 · <b id="scopeKind">星耀账号</b></div>
+          <h1 class="reg-title" id="scopeTitle">星耀账号</h1>
+          <div class="reg-sub" id="scopeDesc">多平台账号通用</div>
+        </div>
+      </div>
+      <div class="reg-scope-note" id="scopeNote"></div>
+
+      <form id="regForm" autocomplete="off">
+        <label class="field">
+          <span>登录账号</span>
+          <input type="text" id="regUser" maxlength="24" placeholder="2–24 位字母 / 数字 / 下划线 / 点 / 短横线" autocomplete="username" />
+          <div class="hint">注册后就用这个账号登录平台（不区分大小写）。</div>
+        </label>
+        <label class="field">
+          <span>昵称（选填）</span>
+          <input type="text" id="regName" maxlength="24" placeholder="不填就用账号名" />
+        </label>
+        <label class="field">
+          <span>登录密码</span>
+          <input type="password" id="regPass" placeholder="至少 6 位" autocomplete="new-password" />
+        </label>
+        <label class="field">
+          <span>再输一次密码</span>
+          <input type="password" id="regPass2" autocomplete="new-password" />
+        </label>
+        <div class="verify-error" id="regError"></div>
+        <button class="btn primary block" id="regSubmit" type="submit">创建账号</button>
+      </form>
+      <div class="reg-foot">
+        <a class="link-plain" id="backLink" href="/">已有账号？返回登录</a>
+        <span class="muted small">账号只保存在星鉴网关，不写入平台网关</span>
+      </div>
+    </div>
+
+    <!-- 注册成功 -->
+    <div id="stateDone" class="hidden">
+      <div class="approved-box">
+        <div class="approved-icon">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+        </div>
+        <h2>账号创建成功</h2>
+        <p>
+          <b id="doneUser">—</b> 已创建为 <span class="tag violet" id="doneScope">星耀账号</span>，
+          初始身份为「游客」。请先保存下面的<b>动态口令密钥</b>，登录时要用它生成 6 位动态口令。
+        </p>
+        <div class="secret-label">动态口令密钥（只显示这一次，请立刻保存）</div>
+        <div class="secret-big" id="doneSecret">—</div>
+        <div class="reg-done-actions">
+          <button class="btn" id="copySecretBtn" type="button">复制密钥</button>
+          <a class="btn" id="tokenLink" href="token" target="_blank" rel="noopener">打开软件令牌 ↗</a>
+        </div>
+        <div class="done-steps">
+          <div><i>1</i><span>把动态口令密钥导入手机验证器，或打开本站「软件令牌」粘贴保存</span></div>
+          <div><i>2</i><span>回到平台登录页，输入账号 + 密码，按提示完成动态口令与本机通行证</span></div>
+        </div>
+        <button class="btn primary block" id="goLoginBtn" type="button">去登录 →</button>
+        <div class="approved-note" id="doneNote">返回平台登录页后，账号会自动填好；密码由平台封装转交星鉴校验。</div>
+      </div>
+    </div>
+
+    <!-- 不可用 -->
+    <div id="stateDead" class="hidden">
+      <div class="dead-box">
+        <div class="dead-icon">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6"/><path d="M12 16.5h.01"/></svg>
+        </div>
+        <h2 id="deadTitle">暂时不能注册</h2>
+        <p id="deadDesc">请回到平台登录页重试。</p>
+        <a class="btn" id="deadBack" href="/">返回</a>
+      </div>
+    </div>
+  </div>
+
+  <p class="verify-foot">星鉴网关 · 登录页自助注册 · 星耀账号（多平台通用）/ 只为本平台创建</p>
+</main>
+
+<script src="register.js"></script>
+</body>
+</html>

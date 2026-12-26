@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>软件令牌 · 星鉴网关</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔑</text></svg>" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <span class="brand">
+    <span class="brand-logo">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+    </span>
+    <span>
+      <span class="brand-name">星鉴网关</span><br />
+      <span class="brand-sub">软件令牌 · TOTP</span>
+    </span>
+  </span>
+  <span class="spacer"></span>
+  <span class="tag violet">RFC 6238 · SHA1 · 30s</span>
+</header>
+
+<main class="token-wrap">
+  <div class="card">
+    <div class="panel-head" style="margin-bottom:8px">
+      <div>
+        <h2>🔑 软件令牌</h2>
+        <div class="sub">替代手机验证器：在本机浏览器里按密钥计算 6 位 TOTP</div>
+      </div>
+      <span class="tag violet">RFC 6238 · SHA1 · 30s</span>
+    </div>
+
+    <label class="field" style="margin-top:14px">
+      <span>动态口令密钥（base32）</span>
+      <input type="text" id="secretInput" placeholder="例如 JBSWY3DPEHPK3PXP…" autocomplete="off" spellcheck="false" style="font-family:var(--mono);letter-spacing:.06em" />
+      <div class="hint">新建验证账号或「重置动态口令」时，星鉴管理后台会展示这串密钥。它只保存在本机浏览器里，本页不会把密钥发到服务器。</div>
+    </label>
+
+    <div class="token-display">
+      <div class="token-code empty" id="tokenCode">— — —</div>
+      <div class="token-bar"><i id="tokenBar" style="width:0%"></i></div>
+      <div class="token-meta">
+        <span id="tokenLeft">等待输入密钥</span>
+        <span id="tokenStep">—</span>
+      </div>
+    </div>
+
+    <div class="form-error" id="tokenError" style="margin-top:10px"></div>
+
+    <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+      <button class="btn primary" id="copyBtn" type="button">复制当前口令</button>
+      <button class="btn ghost" id="clearBtn" type="button">清除本机保存的密钥</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px;padding:18px 20px">
+    <div class="notice">
+      口令每 30 秒变化一次，同一时间步的口令只能使用一次。计算全部在本页完成，断网也能用。
+      真实验证器 App 也可以扫描/导入同一串密钥（otpauth 链接在管理后台展示）。
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="token.js"></script>
+</body>
+</html>

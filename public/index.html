@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>星鉴网关 · 外置三因子登录验证站</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="/">
+    <span class="brand-logo">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+    </span>
+    <span>
+      <span class="brand-name">星鉴网关</span><br />
+      <span class="brand-sub">StarGate Auth · SGAP-1</span>
+    </span>
+  </a>
+  <span class="spacer"></span>
+  <nav class="topnav">
+    <a href="/" class="on">首页</a>
+    <a href="/token">软件令牌</a>
+    <a href="/admin">管理后台</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <span class="hero-badge">SGAP-1 · 外置三因子登录验证站</span>
+  <h1>把登录验证，<br />交给独立的一台电脑。</h1>
+  <p class="lead">
+    星鉴网关是独立部署的验证网站：星糖网关只保留限流、封装、验签这些基础防护，
+    所有登录流量由网关加密封装后送到这里完成三因子校验，再把签过名的断言交回网关验证。
+  </p>
+  <div class="hero-actions">
+    <a class="btn primary" href="/admin">进入管理后台</a>
+    <a class="btn" href="/token">打开软件令牌</a>
+    <a class="btn" href="/register?scope=star">注册星耀账号</a>
+  </div>
+
+  <div class="hero-code"><span class="c">POST</span> /sgap/v1/auth.begin   <span class="v">← 网关把账号密码封装进 SGAP-1 信封</span>
+<span class="c">POST</span> /sgap/v1/auth.poll    <span class="v">← 网关轮询验证结果，取回签名断言（含身份 role/name）</span>
+<span class="c">GET </span> /ext-auth/verify?rid=…  <span class="v">← 网关同源反代本页；浏览器只访问网关，星鉴端口不暴露</span></div>
+</section>
+
+<section class="section">
+  <div class="section-title">
+    <h2>三重因子，缺一不可</h2>
+    <span>AMR = [pwd, totp, device] · AAL = 3</span>
+  </div>
+  <div class="factor-grid">
+    <article class="factor-card">
+      <span class="idx">FACTOR 01</span>
+      <div class="factor-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3"/><path d="M17 6l2.5 2.5"/><path d="M14.5 8.5L17 11"/></svg>
+      </div>
+      <h3>验证密码</h3>
+      <span class="kind">所知因子 · 你知道什么</span>
+      <p>用户在网关登录页输入后，密码被 SGAP-1 信封加密并签名送到这里，用 scrypt 加盐哈希比对。</p>
+    </article>
+    <article class="factor-card">
+      <span class="idx">FACTOR 02</span>
+      <div class="factor-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10 18.5h4"/><path d="M9 8h.01M12 8h.01M15 8h.01M9 11.5h.01M12 11.5h.01M15 11.5h.01"/></svg>
+      </div>
+      <h3>动态口令</h3>
+      <span class="kind">持有因子 · 你有什么</span>
+      <p>6 位 TOTP（RFC 6238，30 秒一步），可用手机验证器或本站「软件令牌」。同一时间步的口令只能用一次。</p>
+    </article>
+    <article class="factor-card">
+      <span class="idx">FACTOR 03</span>
+      <div class="factor-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>
+      </div>
+      <h3>本机通行证</h3>
+      <span class="kind">本机因子 · 你坐在哪台电脑前</span>
+      <p>在这台电脑的浏览器里生成 ECDSA P-256 密钥对，私钥不出本机；每次登录现场对一次性挑战签名确认。</p>
+    </article>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-title">
+    <h2>一次登录的完整往返</h2>
+    <span>网关封装 → 星鉴校验 → 签名断言 → 网关验签</span>
+  </div>
+  <div class="flow-grid">
+    <div class="flow-step"><span class="n">STEP 01</span><h4>网关封装</h4><p>星糖网关把登录账号与密码加密封装成 SGAP-1 信封，同时保留自己的限流与防爆破。</p></div>
+    <div class="flow-step"><span class="n">STEP 02</span><h4>密码因子</h4><p>星鉴拆封验签，校验密码因子；通过后生成一次性验证请求与验证页面地址。</p></div>
+    <div class="flow-step"><span class="n">STEP 03</span><h4>动态口令 + 本机通行证</h4><p>用户经网关反代的验证页（/ext-auth/verify）完成剩余两个因子，任一步失败都会终止请求。</p></div>
+    <div class="flow-step"><span class="n">STEP 04</span><h4>断言返回网关</h4><p>三因子齐备后签发短时断言（含身份与角色），网关逐项验签后直接用断言身份建会话、不保存用户。</p></div>
+  </div>
+</section>
+
+<footer class="site-foot">
+  <span>星鉴网关 · 独立外置验证站 · 协议 SGAP-1</span>
+  <span>零依赖 Node 服务 · 默认仅监听 127.0.0.1:4399 · 由网关反代访问</span>
+</footer>
+
+</body>
+</html>
